@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+  <title>Bathtub</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Bathtub</h1>
+      <p>A stock-and-flow sandbox: the tap is the inflow, the drain is the outflow, the water is the stock.</p>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <span class="label">Water</span>
+        <span class="value" id="stat-volume">0.0 L</span>
+        <div class="meter"><div class="meter-fill" id="stat-meter"></div></div>
+      </div>
+      <div class="stat"><span class="label">Inflow</span><span class="value in" id="stat-inflow">0.0 L/s</span></div>
+      <div class="stat"><span class="label">Outflow</span><span class="value out" id="stat-outflow">0.0 L/s</span></div>
+      <div class="stat"><span class="label">Net</span><span class="value" id="stat-net">0.0 L/s</span></div>
+      <div class="stat"><span class="label">Spilled</span><span class="value" id="stat-spilled">0.0 L</span></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="left">
+      <div class="card scene-card">
+        <canvas id="scene" aria-label="Bathtub with tap and drain"></canvas>
+        <div class="status" id="status">Empty</div>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-head">
+          <h2>Last 60 seconds</h2>
+          <ul class="legend">
+            <li><span class="swatch volume"></span>Water (L, left axis)</li>
+            <li><span class="swatch inflow"></span>Inflow (L/s, right axis)</li>
+            <li><span class="swatch outflow"></span>Outflow (L/s, right axis)</li>
+          </ul>
+        </div>
+        <canvas id="chart" aria-label="Water volume and flow history"></canvas>
+      </div>
+    </section>
+
+    <aside class="right">
+      <div class="card valve" id="tap-card">
+        <div class="valve-head">
+          <h2>Tap</h2>
+          <span class="badge" id="tap-status">Closed</span>
+        </div>
+        <div class="readout">
+          <span class="big" id="tap-setting">0</span><span class="of">/ 10</span>
+          <span class="rate" id="tap-rate">0.0 L/s</span>
+        </div>
+        <input type="range" id="tap-slider" min="0" max="10" step="1" value="0" aria-label="Tap flow">
+        <div class="buttons">
+          <button id="tap-open">Open</button>
+          <button id="tap-decrease" aria-label="Decrease tap flow">−</button>
+          <button id="tap-increase" aria-label="Increase tap flow">+</button>
+          <button id="tap-close">Close</button>
+        </div>
+        <p class="pending" id="tap-pending"></p>
+        <label class="delay">
+          <span class="delay-head">Response delay <span id="tap-delay-value">0 s</span></span>
+          <input type="range" id="tap-delay" min="0" max="10" step="0.5" value="0" aria-label="Tap response delay">
+        </label>
+      </div>
+
+      <div class="card valve" id="drain-card">
+        <div class="valve-head">
+          <h2>Drain</h2>
+          <span class="badge" id="drain-status">Closed</span>
+        </div>
+        <div class="readout">
+          <span class="big" id="drain-setting">0</span><span class="of">/ 10</span>
+          <span class="rate" id="drain-rate">0.0 L/s</span>
+        </div>
+        <input type="range" id="drain-slider" min="0" max="10" step="1" value="0" aria-label="Drain flow">
+        <div class="buttons">
+          <button id="drain-open">Open</button>
+          <button id="drain-decrease" aria-label="Decrease drain flow">−</button>
+          <button id="drain-increase" aria-label="Increase drain flow">+</button>
+          <button id="drain-close">Close</button>
+        </div>
+        <p class="pending" id="drain-pending"></p>
+        <label class="delay">
+          <span class="delay-head">Response delay <span id="drain-delay-value">0 s</span></span>
+          <input type="range" id="drain-delay" min="0" max="10" step="0.5" value="0" aria-label="Drain response delay">
+        </label>
+      </div>
+
+      <div class="card sim">
+        <h2>Simulation</h2>
+        <div class="buttons two">
+          <button id="sim-pause">Pause</button>
+          <button id="sim-reset">Reset</button>
+        </div>
+        <label class="delay">
+          <span class="delay-head">Water limit <span id="sim-capacity-value">200 L</span></span>
+          <input type="range" id="sim-capacity" min="50" max="500" step="10" value="200" aria-label="Tub water limit">
+        </label>
+        <p class="hint">Each valve step adds 1 L/s, so a fully open valve passes 10 L/s. The tub holds <span id="hint-capacity">200 L</span>; anything beyond that spills over the rim. Each valve waits out its response delay before acting on a change, so the tub keeps reacting to your old decisions for a while.</p>
+      </div>
+    </aside>
+  </main>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

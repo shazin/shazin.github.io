@@ -1,0 +1,9 @@
+{
+  "name": "bathtub-web",
+  "version": "1.0.0",
+  "description": "A bathtub stock-and-flow simulator for the browser: control the tap (inflow) and drain (outflow).",
+  "scripts": {
+    "start": "npx --yes serve -l 8080 ."
+  },
+  "license": "MIT"
+}
