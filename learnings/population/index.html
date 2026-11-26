@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A world population stock-and-flow simulator: births (reinforcing loop) fill the stock, deaths (balancing loop) drain it.">
+  <meta name="theme-color" content="#04070f">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+  <title>World Population</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>World Population</h1>
+          <p>One stock, two flows, two feedback loops. Births fill the world, deaths drain it.</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="label">Year</span><span class="value" id="stat-year">2026</span></div>
+        <div class="stat"><span class="label">Net growth</span><span class="value" id="stat-growth">+0.93%</span></div>
+        <div class="stat"><span class="label" id="stat-double-label">Doubling time</span><span class="value" id="stat-double">75 yrs</span></div>
+        <div class="stat"><span class="label">Born since start</span><span class="value warm" id="stat-born">0</span></div>
+        <div class="stat"><span class="label">Died since start</span><span class="value cool" id="stat-died">0</span></div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <aside class="panel births">
+        <div class="panel-head">
+          <span class="dot"></span>
+          <h2>Births</h2>
+          <span class="tag">Inflow</span>
+        </div>
+        <div class="flow-value"><span id="births-value">0</span><small>per year</small></div>
+        <div class="flow-sub" id="births-sub">&nbsp;</div>
+
+        <div class="control">
+          <div class="control-row">
+            <label for="birth-rate">Birth rate</label>
+            <output id="birth-rate-out" for="birth-rate">17.0 ‰</output>
+          </div>
+          <input type="range" id="birth-rate" min="0" max="50" step="0.1" value="17">
+          <div class="hint">Births per 1,000 people each year</div>
+        </div>
+
+        <div class="loop-card">
+          <div class="loop-head">
+            <span class="loop-badge">R</span>
+            <div>
+              <h3>Reinforcing loop</h3>
+              <p>Growth that feeds itself</p>
+            </div>
+          </div>
+          <div class="chain">
+            <span>Population</span><i>+</i><span>Births</span><i>+</i><span>Population</span>
+          </div>
+          <p class="explain">Children born today grow up and have children of their own. Every birth adds to the stock, and a bigger stock produces more births, so growth compounds.</p>
+          <div class="strength">
+            <div class="strength-row"><span>Share of total flow</span><span id="r-share">0%</span></div>
+            <div class="bar"><div class="bar-fill" id="r-bar"></div></div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="scene" id="scene-wrap">
+        <canvas id="scene" aria-label="Earth as the population stock, with births flowing in and deaths flowing out"></canvas>
+        <div class="pill" id="status"><span class="pill-dot"></span><span id="status-text">Growing</span></div>
+        <div class="stock">
+          <span class="eyebrow">Stock · World population</span>
+          <span class="count" id="pop">8,200,000,000</span>
+          <span class="compact" id="pop-words">8.20 billion people</span>
+        </div>
+      </section>
+
+      <aside class="panel deaths">
+        <div class="panel-head">
+          <span class="dot"></span>
+          <h2>Deaths</h2>
+          <span class="tag">Outflow</span>
+        </div>
+        <div class="flow-value"><span id="deaths-value">0</span><small>per year</small></div>
+        <div class="flow-sub" id="deaths-sub">&nbsp;</div>
+
+        <div class="control">
+          <div class="control-row">
+            <label for="death-rate">Death rate</label>
+            <output id="death-rate-out" for="death-rate">7.7 ‰</output>
+          </div>
+          <input type="range" id="death-rate" min="0" max="50" step="0.1" value="7.7">
+          <div class="hint">Deaths per 1,000 people each year</div>
+        </div>
+
+        <div class="loop-card">
+          <div class="loop-head">
+            <span class="loop-badge">B</span>
+            <div>
+              <h3>Balancing loop</h3>
+              <p>A drain that pushes back</p>
+            </div>
+          </div>
+          <div class="chain">
+            <span>Population</span><i>+</i><span>Deaths</span><i class="neg">−</i><span>Population</span>
+          </div>
+          <p class="explain">The more people there are, the more die each year. Deaths drain the stock and push back against growth, pulling the population down.</p>
+          <div class="strength">
+            <div class="strength-row"><span>Share of total flow</span><span id="b-share">0%</span></div>
+            <div class="bar"><div class="bar-fill" id="b-bar"></div></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="dock">
+      <div class="panel controls">
+        <div class="buttons">
+          <button class="btn primary" id="play">
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+            <span id="play-label">Pause</span>
+          </button>
+          <button class="btn" id="reset">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.6 4.7l1.9.6A5 5 0 1 0 12 7v3L7.5 6 12 2z"/></svg>
+            Reset
+          </button>
+        </div>
+        <div class="control">
+          <div class="control-row">
+            <label for="speed">Simulation speed</label>
+            <output id="speed-out" for="speed">2.0 yrs / sec</output>
+          </div>
+          <input type="range" id="speed" min="0" max="100" step="0.5" value="48">
+        </div>
+        <div class="presets" id="presets">
+          <button class="chip" data-preset="today">Today</button>
+          <button class="chip" data-preset="boom">1960s boom</button>
+          <button class="chip" data-preset="preindustrial">Pre‑industrial</button>
+          <button class="chip" data-preset="balanced">Balanced</button>
+          <button class="chip" data-preset="aging">Aging world</button>
+        </div>
+      </div>
+
+      <div class="panel chart-card">
+        <div class="chart-head">
+          <h2>Population over time</h2>
+          <ul class="legend">
+            <li><span class="swatch s-pop"></span>Population (left axis)</li>
+            <li><span class="swatch s-births"></span>Births / yr (right axis)</li>
+            <li><span class="swatch s-deaths"></span>Deaths / yr (right axis)</li>
+          </ul>
+        </div>
+        <div class="chart-body"><canvas id="chart" aria-label="Population, births and deaths over time"></canvas></div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+<script src="renderer.js"></script>
+  <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DF0YVW03M7"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-DF0YVW03M7');
+    </script>
+</html>
